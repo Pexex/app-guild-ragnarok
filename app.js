@@ -28,7 +28,7 @@ const CLASSES = {
     'Noviços': ['Noviço', 'Sacerdote', 'Sumo Sacerdote', 'Arcebispo', 'Cardeal', 'Monge', 'Mestre', 'Shura', 'Inquisidor'],
     'Mercadores': ['Mercador', 'Ferreiro', 'Mestre-Ferreiro', 'Mecânico', 'Engenheiro', 'Alquimista', 'Criador', 'Bioquímico', 'Cientista'],
     'Gatunos': ['Gatuno', 'Mercenário', 'Algoz', 'Sicário', 'Executor', 'Arruaceiro', 'Desordeiro', 'Renegado', 'Mandraque'],
-    'Expandidas': ['Justiceiro', 'Insurgente', 'Ninja', 'Kagerou', 'Oboro', 'Taekwon', 'Mestre Taekwon', 'Mestre Estelar', 'Espiritualista', 'Ceifador de Almas'],
+    'Expandidas': ['Justiceiro', 'Insurgente', 'Vigilante', 'Ninja', 'Kagerou', 'Oboro', 'Taekwon', 'Mestre Taekwon', 'Mestre Estelar', 'Imperador Estelar', 'Espiritualista', 'Ceifador de Almas'],
     'Doram': ['Invocador (Físico)', 'Invocador (Mágico)', 'Invocador (Suporte)'],
 };
 
@@ -517,7 +517,7 @@ function alterarNivel(id, delta, tipo) {
     const c = charPorId(id);
     if (!c) return;
     const campo = tipo === 'base' ? 'level' : 'job_level';
-    const max = tipo === 'base' ? 275 : 70;
+    const max = tipo === 'base' ? 250 : 80;
     c[campo] = Math.min(max, Math.max(1, c[campo] + delta));
     renderizarPersonagens();
     // Agrupa cliques rápidos em um único envio

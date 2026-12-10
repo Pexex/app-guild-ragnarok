@@ -20,12 +20,18 @@ create table if not exists public.personagens (
   nome          text not null check (char_length(nome) between 1 and 40),
   classe        text not null,
   genero        text not null default 'M' check (genero in ('M', 'F')),
-  level         int  not null default 1 check (level between 1 and 275),
-  job_level     int  not null default 1 check (job_level between 1 and 70),
+  level         int  not null default 1 check (level between 1 and 250),
+  job_level     int  not null default 1 check (job_level between 1 and 80),
   observacao    text check (char_length(observacao) <= 200),
   criado_em     timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );
+-- Se a tabela já existia com limites antigos, atualiza (seguro rodar de novo).
+alter table public.personagens drop constraint if exists personagens_level_check;
+alter table public.personagens drop constraint if exists personagens_job_level_check;
+alter table public.personagens add constraint personagens_level_check check (level between 1 and 250);
+alter table public.personagens add constraint personagens_job_level_check check (job_level between 1 and 80);
+
 create index if not exists personagens_dono_idx on public.personagens(dono);
 
 create table if not exists public.grupos (
