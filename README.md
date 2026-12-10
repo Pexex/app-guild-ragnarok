@@ -1,4 +1,4 @@
-# App da Guild — Personagens e Grupos
+# Sem milagre eu não consigo — Personagens e Grupos da Guild
 
 Site estático (GitHub Pages) + Supabase (plano free) para a guild controlar os personagens dos membros e montar grupos/parties.
 

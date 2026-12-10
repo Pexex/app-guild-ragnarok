@@ -3,8 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guild - Personagens e Grupos</title>
+    <title>Sem milagre eu não consigo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tema "Milagre": azul-noite (primária) + dourado (destaque)
+        tailwind.config = { theme: { extend: { colors: {
+            indigo: { 50:'#f1f4ff', 100:'#e1e8ff', 200:'#c6d3fc', 300:'#a0b4f7', 400:'#7690ec', 500:'#4a66d4', 600:'#2c449f', 700:'#22377f', 800:'#1a2a63', 900:'#121d47' },
+        } } } };
+    </script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="style.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -15,12 +22,17 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
     <!-- Navbar -->
-    <nav class="bg-indigo-600 text-white shadow-md">
+    <nav class="nav-milagre text-white shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-3">
-                <div class="flex items-center space-x-3 min-w-0">
-                    <i class="fa-solid fa-shield-halved text-2xl"></i>
-                    <span id="titulo-guild" class="font-bold text-xl truncate">Guild</span>
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="flex items-center gap-1 text-lg shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-sun text-amber-300"></i><i class="fa-solid fa-moon text-slate-200"></i><i class="fa-solid fa-star text-yellow-300"></i>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <span id="titulo-guild" class="block font-bold text-lg sm:text-xl truncate">Sem milagre eu não consigo</span>
+                        <span class="hidden sm:block text-[11px] text-amber-200/90 tracking-wide">Milagre Solar, Lunar e Estelar · guild de Mestres Taekwon e companhia</span>
+                    </div>
                 </div>
                 <div id="area-usuario" class="flex items-center gap-2 text-sm shrink-0">
                     <!-- Injetado via JS -->
@@ -39,7 +51,7 @@
     <div id="aviso-pendente" class="hidden max-w-7xl mx-auto px-4 mt-6">
         <div class="bg-blue-50 border-l-4 border-blue-500 p-4 text-sm text-blue-800 rounded">
             <p class="font-bold mb-1"><i class="fa-solid fa-hourglass-half"></i> Conta aguardando aprovação</p>
-            <p>Sua conta foi criada. Assim que um admin da guild aprovar, você poderá cadastrar personagens e montar grupos.</p>
+            <p>Sua conta foi criada. Assim que um admin da guild aprovar, você poderá cadastrar personagens e montar grupos. Até lá, reze por um milagre. <i class="fa-solid fa-star text-amber-500"></i></p>
         </div>
     </div>
 
@@ -67,7 +79,7 @@
                 <div class="flex items-center gap-3 self-start lg:self-auto">
                     <i class="fa-solid fa-users text-indigo-500 text-2xl"></i>
                     <div>
-                        <h2 class="text-lg font-bold text-slate-700 leading-tight">Personagens da Guild</h2>
+                        <h2 class="text-lg font-bold text-slate-700 leading-tight">Os Milagrentos <span class="text-xs font-normal text-amber-600">(personagens da guild)</span></h2>
                         <p class="text-xs text-slate-500"><span id="contador-chars">0</span> personagens de <span id="contador-jogadores">0</span> jogadores</p>
                     </div>
                 </div>
@@ -81,9 +93,9 @@
                 </div>
             </div>
 
-            <div class="bg-blue-50 p-6 rounded-xl shadow-inner border border-blue-200 min-h-[400px]" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);">
-                <h2 class="text-lg font-bold text-slate-700 mb-6 flex items-center gap-2 border-b border-blue-300 pb-2">
-                    <i class="fa-solid fa-users-viewfinder text-indigo-500"></i> Tela de Seleção de Personagens
+            <div class="p-6 rounded-xl shadow-inner border border-indigo-200 min-h-[400px] bg-selecao">
+                <h2 class="text-lg font-bold text-slate-700 mb-6 flex items-center gap-2 border-b border-amber-300 pb-2">
+                    <i class="fa-solid fa-star text-amber-500"></i> Tela de Seleção de Personagens
                 </h2>
                 <div id="lista-jogadores" class="space-y-8"></div>
             </div>
@@ -96,7 +108,7 @@
                     <i class="fa-solid fa-people-group text-indigo-500 text-2xl"></i>
                     <div>
                         <h2 class="text-lg font-bold text-slate-700 leading-tight">Grupos / Parties</h2>
-                        <p class="text-xs text-slate-500">Monte as parties com os personagens da guild.</p>
+                        <p class="text-xs text-slate-500">Monte as parties. Com sorte, com um Mestre Taekwon no grupo.</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
@@ -290,6 +302,11 @@
             </div>
         </div>
     </div>
+
+    <footer class="text-center text-xs text-slate-400 py-8">
+        <i class="fa-solid fa-sun text-amber-400"></i> <i class="fa-solid fa-moon text-slate-400"></i> <i class="fa-solid fa-star text-yellow-400"></i>
+        <span class="ml-1">Sem milagre eu não consigo · que o Milagre esteja com você</span>
+    </footer>
 
     <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2"></div>
 </body>

@@ -430,7 +430,7 @@ function renderizarPersonagens() {
         container.innerHTML = `
             <div class="flex flex-col items-center justify-center p-10 bg-white/50 border border-dashed border-slate-400 rounded-xl">
                 <i class="fa-solid fa-ghost text-4xl text-slate-400 mb-3"></i>
-                <p class="text-sm text-slate-600 font-medium">${estado.personagens.length ? 'Nenhum personagem encontrado com esse filtro.' : 'Nenhum personagem cadastrado ainda.'}</p>
+                <p class="text-sm text-slate-600 font-medium">${estado.personagens.length ? 'Nenhum personagem encontrado com esse filtro.' : 'Nenhum personagem cadastrado ainda. Só um milagre mesmo.'}</p>
                 ${!estado.usuario ? '<p class="text-xs text-slate-500 mt-1">Entre ou crie uma conta para cadastrar os seus.</p>' : ''}
             </div>`;
         return;
@@ -843,8 +843,8 @@ async function removerMembro(id) {
 
 // --- INICIALIZAÇÃO ---
 window.addEventListener('DOMContentLoaded', async () => {
-    document.getElementById('titulo-guild').textContent = CFG.NOME_GUILD || 'Guild';
-    document.title = `${CFG.NOME_GUILD || 'Guild'} - Personagens e Grupos`;
+    document.getElementById('titulo-guild').textContent = CFG.NOME_GUILD || 'Sem milagre eu não consigo';
+    document.title = CFG.NOME_GUILD || 'Sem milagre eu não consigo';
     preencherSelectClasses(document.getElementById('char-classe'), false);
     preencherSelectClasses(document.getElementById('filtro-classe-chars'), true);
     preencherSelectClasses(document.getElementById('escolher-classe'), true);

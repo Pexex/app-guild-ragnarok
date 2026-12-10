@@ -9,5 +9,5 @@
 window.APP_CONFIG = {
   SUPABASE_URL: 'https://SEU-PROJETO.supabase.co',
   SUPABASE_ANON_KEY: 'COLE_AQUI_A_ANON_KEY',
-  NOME_GUILD: 'Minha Guild',
+  NOME_GUILD: 'Sem milagre eu não consigo',
 };
