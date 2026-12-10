@@ -21,15 +21,15 @@ const estado = {
 
 // --- CLASSES ---
 const CLASSES = {
-    'Aprendizes': ['Aprendiz', 'Super Aprendiz', 'Super Aprendiz Expandido'],
+    'Aprendizes': ['Aprendiz', 'Superaprendiz', 'Superaprendiz EX', 'Hiperaprendiz'],
     'Espadachins': ['Espadachim', 'Cavaleiro', 'Lorde', 'Cavaleiro Rúnico', 'Cavaleiro Draconiano', 'Templário', 'Paladino', 'Guardião Real', 'Guardião Imperial'],
     'Magos': ['Mago', 'Bruxo', 'Arquimago', 'Arcano', 'Magus', 'Sábio', 'Professor', 'Feiticeiro', 'Elementalista'],
     'Arqueiros': ['Arqueiro', 'Caçador', 'Atirador de Elite', 'Sentinela', 'Falcão do Vento', 'Bardo', 'Menestrel', 'Trovador', 'Maestro', 'Odalisca', 'Cigana', 'Musa', 'Diva'],
     'Noviços': ['Noviço', 'Sacerdote', 'Sumo Sacerdote', 'Arcebispo', 'Cardeal', 'Monge', 'Mestre', 'Shura', 'Inquisidor'],
     'Mercadores': ['Mercador', 'Ferreiro', 'Mestre-Ferreiro', 'Mecânico', 'Engenheiro', 'Alquimista', 'Criador', 'Bioquímico', 'Cientista'],
     'Gatunos': ['Gatuno', 'Mercenário', 'Algoz', 'Sicário', 'Executor', 'Arruaceiro', 'Desordeiro', 'Renegado', 'Mandraque'],
-    'Expandidas': ['Justiceiro', 'Insurgente', 'Vigilante', 'Ninja', 'Kagerou', 'Oboro', 'Taekwon', 'Mestre Taekwon', 'Mestre Estelar', 'Imperador Estelar', 'Espiritualista', 'Ceifador de Almas'],
-    'Doram': ['Invocador (Físico)', 'Invocador (Mágico)', 'Invocador (Suporte)'],
+    'Expandidas': ['Taekwon', 'Mestre Taekwon', 'Mestre Estelar', 'Mestre Celestial', 'Espiritualista', 'Ceifador de Almas', 'Asceta das Almas', 'Justiceiro', 'Insurgente', 'Guerrilheiro', 'Ninja', 'Kagerou', 'Oboro', 'Shinkiro', 'Shiranui'],
+    'Doram': ['Invocador (Físico)', 'Invocador (Mágico)', 'Invocador (Suporte)', 'Animista', 'Druida', 'Karno', 'Alitea'],
 };
 
 const INSTANCIAS = [
@@ -103,11 +103,13 @@ const podeEditarGrupo = g => ehAprovado() && (g.criado_por === estado.usuario?.i
 
 // --- IMAGENS DE CLASSE (mesma lógica do app-controle-ragnarok) ---
 const mapaSprite = {
+    'Superaprendiz': 'super_aprendiz', 'Superaprendiz EX': 'super_aprendiz_expandido',
     'Arquimago': 'arquimago_cl_4', 'Atirador de Elite': 'atiradores_de_elite', 'Mestre-Ferreiro': 'ferreiro',
     'Algoz': 'algoz_das_sombras', 'Noviço': 'novicos', 'Sicário': 'sicarios',
     'Invocador (Físico)': 'invocador', 'Invocador (Mágico)': 'invocador', 'Invocador (Suporte)': 'invocador',
 };
 const mapaEmblema = {
+    'Superaprendiz': 'super_aprendiz', 'Superaprendiz EX': 'super_aprendiz_expandido',
     'Paladino': 'paladinos', 'Arquimago': 'arquimago_cl_4', 'Professor': 'professores', 'Atirador de Elite': 'atiradores_de_elite',
     'Menestrel': 'menestréis', 'Cigana': 'ciganas', 'Sumo Sacerdote': 'sumo_sacerdotes', 'Mestre': 'mestres',
     'Mestre-Ferreiro': 'mestres_ferreiros', 'Criador': 'criadores', 'Algoz': 'algoz_das_sombras', 'Desordeiro': 'desordeiros',
@@ -138,7 +140,7 @@ function coresClasse(classe) {
 
 function ehSuporte(classe) {
     return ['Sacerdote', 'Arcebispo', 'Cardeal', 'Bardo', 'Odalisca', 'Menestrel', 'Cigana', 'Trovador', 'Musa',
-        'Maestro', 'Diva', 'Espiritualista', 'Ceifador de Almas', 'Invocador (Suporte)'].some(s => classe.includes(s));
+        'Maestro', 'Diva', 'Espiritualista', 'Ceifador de Almas', 'Asceta das Almas', 'Invocador (Suporte)'].some(s => classe.includes(s));
 }
 
 function candidatosSprite(classe, genero) {
@@ -148,8 +150,13 @@ function candidatosSprite(classe, genero) {
     if (!s.endsWith('s')) bases.push(s + 's');
     bases.push(s + '_1');
     if (classe === 'Kagerou' && g === 'f') bases = ['oboro'];
-    if (classe === 'Oboro') bases = ['oboro'];
-    return [...new Set(bases.filter(Boolean))].map(b => `img/${b}_${classe === 'Oboro' ? 'f' : g}.png`);
+    // Classes de um gênero só: sempre usam o sprite que existe
+    const unico = { 'Oboro': 'f', 'Shiranui': 'f', 'Shinkiro': 'm', 'Odalisca': 'f' };
+    const gf = unico[classe] || (classe === 'Kagerou' && g === 'f' ? 'f' : g);
+    const lista = [...new Set(bases.filter(Boolean))];
+    const outro = gf === 'm' ? 'f' : 'm';
+    // Se não existir o sprite do gênero escolhido (classes de um gênero só), cai no do outro
+    return [...lista.map(b => `img/${b}_${gf}.png`), ...lista.map(b => `img/${b}_${outro}.png`)];
 }
 
 function candidatosEmblema(classe) {
