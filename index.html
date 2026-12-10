@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guild - Personagens e Grupos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    <span id="titulo-guild" class="font-bold text-xl truncate">Guild</span>
+                </div>
+                <div id="area-usuario" class="flex items-center gap-2 text-sm shrink-0">
+                    <!-- Injetado via JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="aviso-config" class="hidden max-w-7xl mx-auto px-4 mt-6">
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 text-sm text-amber-800 rounded">
+            <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Supabase não configurado</p>
+            <p>Edite o arquivo <code>config.js</code> com a URL e a anon key do seu projeto Supabase (veja o README).</p>
+        </div>
+    </div>
+
+    <div id="aviso-pendente" class="hidden max-w-7xl mx-auto px-4 mt-6">
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 text-sm text-blue-800 rounded">
+            <p class="font-bold mb-1"><i class="fa-solid fa-hourglass-half"></i> Conta aguardando aprovação</p>
+            <p>Sua conta foi criada. Assim que um admin da guild aprovar, você poderá cadastrar personagens e montar grupos.</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Abas -->
+        <div class="flex overflow-x-auto border-b border-slate-200 mb-6 bg-white rounded-t-lg shadow-sm px-4 pt-4">
+            <button onclick="mudarAba('personagens')" id="tab-personagens" class="tab-active py-2 px-4 whitespace-nowrap focus:outline-none flex items-center gap-2">
+                <i class="fa-solid fa-users-viewfinder"></i> Personagens
+            </button>
+            <button onclick="mudarAba('grupos')" id="tab-grupos" class="text-slate-500 py-2 px-4 whitespace-nowrap focus:outline-none flex items-center gap-2 hover:text-indigo-600">
+                <i class="fa-solid fa-layer-group"></i> Grupos
+            </button>
+            <button onclick="mudarAba('membros')" id="tab-membros" class="hidden text-slate-500 py-2 px-4 whitespace-nowrap focus:outline-none flex items-center gap-2 hover:text-indigo-600">
+                <i class="fa-solid fa-user-shield"></i> Membros <span id="badge-pendentes" class="hidden bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5"></span>
+            </button>
+            <div class="ml-auto pb-2 flex items-center">
+                <button onclick="carregarTudo(true)" class="text-slate-400 hover:text-indigo-600 px-2" title="Atualizar dados"><i class="fa-solid fa-rotate"></i></button>
+            </div>
+        </div>
+
+        <!-- ================= PERSONAGENS ================= -->
+        <div id="aba-personagens" class="aba-conteudo">
+            <div class="mb-6 bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 self-start lg:self-auto">
+                    <i class="fa-solid fa-users text-indigo-500 text-2xl"></i>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-700 leading-tight">Personagens da Guild</h2>
+                        <p class="text-xs text-slate-500"><span id="contador-chars">0</span> personagens de <span id="contador-jogadores">0</span> jogadores</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+                    <input type="text" id="busca-chars" oninput="renderizarPersonagens()" placeholder="Buscar nome, classe ou jogador" class="w-full sm:w-56 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    <select id="filtro-classe-chars" onchange="renderizarPersonagens()" class="w-full sm:w-48 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm"></select>
+                    <label class="flex items-center gap-2 text-sm text-slate-600 whitespace-nowrap px-1">
+                        <input type="checkbox" id="so-meus" onchange="renderizarPersonagens()" class="accent-indigo-600"> Só os meus
+                    </label>
+                    <button id="btn-novo-char" onclick="abrirModalPersonagem()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded transition-colors whitespace-nowrap shadow"><i class="fa-solid fa-plus"></i> Novo Personagem</button>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-6 rounded-xl shadow-inner border border-blue-200 min-h-[400px]" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);">
+                <h2 class="text-lg font-bold text-slate-700 mb-6 flex items-center gap-2 border-b border-blue-300 pb-2">
+                    <i class="fa-solid fa-users-viewfinder text-indigo-500"></i> Tela de Seleção de Personagens
+                </h2>
+                <div id="lista-jogadores" class="space-y-8"></div>
+            </div>
+        </div>
+
+        <!-- ================= GRUPOS ================= -->
+        <div id="aba-grupos" class="aba-conteudo hidden">
+            <div class="mb-6 bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 self-start md:self-auto">
+                    <i class="fa-solid fa-people-group text-indigo-500 text-2xl"></i>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-700 leading-tight">Grupos / Parties</h2>
+                        <p class="text-xs text-slate-500">Monte as parties com os personagens da guild.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                    <select id="filtro-grupos" onchange="renderizarGrupos()" class="w-full sm:w-48 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        <option value="proximos">Próximos e sem data</option>
+                        <option value="todos">Todos</option>
+                        <option value="meus">Criados por mim</option>
+                        <option value="comigo">Com meus personagens</option>
+                    </select>
+                    <button id="btn-novo-grupo" onclick="abrirModalGrupo()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded transition-colors whitespace-nowrap shadow"><i class="fa-solid fa-plus"></i> Novo Grupo</button>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 text-sm text-blue-800 rounded">
+                <p class="font-bold mb-1">Avisos automáticos nos grupos:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Share de XP:</strong> alerta quando a diferença entre o maior e o menor level passa de 15.</li>
+                    <li><strong>Mesmo jogador:</strong> alerta quando 2 personagens do mesmo jogador estão no mesmo grupo.</li>
+                    <li><strong>Suporte:</strong> mostra quantos suportes o grupo tem.</li>
+                </ul>
+            </div>
+
+            <div id="container-grupos" class="grid grid-cols-1 xl:grid-cols-2 gap-6"></div>
+        </div>
+
+        <!-- ================= MEMBROS (admin) ================= -->
+        <div id="aba-membros" class="aba-conteudo hidden">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <h2 class="text-lg font-bold text-slate-700 p-4 border-b bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-user-shield text-indigo-500"></i> Membros cadastrados</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-600 uppercase bg-slate-100">
+                            <tr>
+                                <th class="px-4 py-3">Nick</th>
+                                <th class="px-4 py-3">Cadastro</th>
+                                <th class="px-4 py-3">Chars</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-membros"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL LOGIN / CADASTRO ================= -->
+    <div id="modal-auth" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+            <div class="flex border-b">
+                <button id="auth-tab-login" onclick="mudarModoAuth('login')" class="flex-1 py-3 font-semibold tab-active">Entrar</button>
+                <button id="auth-tab-cadastro" onclick="mudarModoAuth('cadastro')" class="flex-1 py-3 text-slate-500">Criar conta</button>
+            </div>
+            <form id="form-auth" class="p-6 space-y-4" onsubmit="enviarAuth(event)">
+                <div id="campo-nick" class="hidden">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nick na guild</label>
+                    <input type="text" id="auth-nick" maxlength="32" placeholder="Ex: Pexex" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">E-mail</label>
+                    <input type="email" id="auth-email" required autocomplete="email" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+                    <input type="password" id="auth-senha" required minlength="6" autocomplete="current-password" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <p id="auth-erro" class="hidden text-sm text-red-600"></p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="fecharModal('modal-auth')" class="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 py-2 rounded">Cancelar</button>
+                    <button type="submit" id="auth-submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded shadow">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL PERSONAGEM ================= -->
+    <div id="modal-personagem" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+            <h2 id="titulo-modal-personagem" class="text-lg font-bold text-slate-700 p-4 border-b bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-user-plus text-indigo-500"></i> Novo Personagem</h2>
+            <form class="p-6 grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6" onsubmit="salvarPersonagem(event)">
+                <div class="bg-slate-100 rounded-lg border-2 border-indigo-100 flex flex-col items-center justify-center p-3 h-[260px] relative">
+                    <div class="absolute top-2 right-2 bg-white border border-slate-300 w-7 h-7 rounded flex items-center justify-center">
+                        <img id="preview-emblema" class="w-6 h-6 object-contain" alt="">
+                    </div>
+                    <img id="preview-sprite" class="max-h-[200px] max-w-full object-contain" alt="">
+                    <span id="preview-nome" class="mt-2 font-bold text-sm text-slate-700 truncate max-w-full">NOME</span>
+                </div>
+                <div class="space-y-3">
+                    <input type="hidden" id="char-id">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nome do personagem</label>
+                        <input type="text" id="char-nome" required maxlength="40" oninput="atualizarPreview()" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Classe</label>
+                            <select id="char-classe" onchange="atualizarPreview()" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Gênero</label>
+                            <select id="char-genero" onchange="atualizarPreview()" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                                <option value="M">♂ Masc.</option>
+                                <option value="F">♀ Fem.</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Level base</label>
+                            <input type="number" id="char-level" required min="1" max="275" value="1" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Level job</label>
+                            <input type="number" id="char-job" required min="1" max="70" value="1" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Observação <span class="text-slate-400 font-normal">(opcional)</span></label>
+                        <input type="text" id="char-obs" maxlength="200" placeholder="Ex: build AGI, tem Aura..." class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="fecharModal('modal-personagem')" class="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 py-2 rounded">Cancelar</button>
+                        <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded shadow"><i class="fa-solid fa-check"></i> Salvar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL GRUPO ================= -->
+    <div id="modal-grupo" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
+            <h2 id="titulo-modal-grupo" class="text-lg font-bold text-slate-700 p-4 border-b bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-layer-group text-indigo-500"></i> Novo Grupo</h2>
+            <form class="p-6 space-y-4" onsubmit="salvarGrupo(event)">
+                <input type="hidden" id="grupo-id">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nome do grupo</label>
+                    <input type="text" id="grupo-nome" required maxlength="60" placeholder="Ex: Party OGH sábado" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Instância / Objetivo <span class="text-slate-400 font-normal">(opcional)</span></label>
+                    <input type="text" id="grupo-instancia" list="lista-instancias" maxlength="80" placeholder="Escolha da lista ou digite" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <datalist id="lista-instancias"></datalist>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Data e hora <span class="text-slate-400 font-normal">(opcional)</span></label>
+                        <input type="datetime-local" id="grupo-data" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Vagas</label>
+                        <input type="number" id="grupo-tamanho" min="2" max="12" value="12" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Observação <span class="text-slate-400 font-normal">(opcional)</span></label>
+                    <textarea id="grupo-obs" maxlength="300" rows="2" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="fecharModal('modal-grupo')" class="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 py-2 rounded">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded shadow"><i class="fa-solid fa-check"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL ESCOLHER PERSONAGEM PARA O GRUPO ================= -->
+    <div id="modal-escolher" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+            <h2 class="text-lg font-bold text-slate-700 p-4 border-b bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-user-plus text-indigo-500"></i> Adicionar ao grupo: <span id="escolher-nome-grupo" class="text-indigo-600 truncate"></span></h2>
+            <div class="p-4 border-b flex flex-col sm:flex-row gap-2">
+                <input type="text" id="escolher-busca" oninput="renderizarEscolha()" placeholder="Buscar nome, classe ou jogador" class="flex-1 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                <select id="escolher-classe" onchange="renderizarEscolha()" class="sm:w-44 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm"></select>
+                <input type="number" id="escolher-lvmin" oninput="renderizarEscolha()" placeholder="Lv mín." min="1" max="275" class="sm:w-24 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            </div>
+            <div id="escolher-lista" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div class="p-4 border-t text-right">
+                <button onclick="fecharModal('modal-escolher')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded shadow">Pronto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CONFIRMAÇÃO ================= -->
+    <div id="modal-confirmar" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
+            <p id="confirmar-texto" class="text-slate-700 mb-6"></p>
+            <div class="flex gap-2">
+                <button onclick="responderConfirmacao(false)" class="flex-1 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 py-2 rounded">Cancelar</button>
+                <button onclick="responderConfirmacao(true)" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded shadow">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2"></div>
+</body>
+</html>
