@@ -3,8 +3,8 @@ body {
     font-family: 'Inter', sans-serif;
 }
 .tab-active {
-    border-bottom: 2px solid #4f46e5;
-    color: #4f46e5;
+    border-bottom: 2px solid #f59e0b;
+    color: #b45309;
     font-weight: 600;
 }
 .toast-enter {
@@ -32,4 +32,20 @@ body {
         transform: translateX(100%);
         opacity: 0;
     }
+}
+
+/* ===== Tema "Milagre": azul-noite + dourado ===== */
+.nav-milagre {
+    background: linear-gradient(100deg, #121d47 0%, #22377f 55%, #3a3f8f 100%);
+    border-bottom: 3px solid #f59e0b;
+}
+/* Tela de seleção: céu entre o entardecer e a noite, com estrelinhas */
+.bg-selecao {
+    background-color: #e6ebff;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, .55) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 78% 12%, rgba(245, 158, 11, .45) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 48% 70%, rgba(245, 158, 11, .35) 0 1.5px, transparent 2px),
+        radial-gradient(circle at 90% 85%, rgba(245, 158, 11, .45) 0 1.5px, transparent 2px),
+        linear-gradient(160deg, #eef1ff 0%, #dfe6ff 55%, #fdf1d6 100%);
 }

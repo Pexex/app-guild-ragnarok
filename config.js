@@ -9,5 +9,5 @@
 window.APP_CONFIG = {
   SUPABASE_URL: 'https://tmenznkkroafgizagsbj.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_JrZcLDcP0qHFZycGhZ7NeQ_uHA2MUUp',
-  NOME_GUILD: 'Minha Guild',
+  NOME_GUILD: 'Sem milagre eu não consigo',
 };
