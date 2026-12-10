@@ -29,7 +29,8 @@ const CLASSES = {
     'Mercadores': ['Mercador', 'Ferreiro', 'Mestre-Ferreiro', 'Mecânico', 'Engenheiro', 'Alquimista', 'Criador', 'Bioquímico', 'Cientista'],
     'Gatunos': ['Gatuno', 'Mercenário', 'Algoz', 'Sicário', 'Executor', 'Arruaceiro', 'Desordeiro', 'Renegado', 'Mandraque'],
     'Expandidas': ['Taekwon', 'Mestre Taekwon', 'Mestre Estelar', 'Mestre Celestial', 'Espiritualista', 'Ceifador de Almas', 'Asceta das Almas', 'Justiceiro', 'Insurgente', 'Guerrilheiro', 'Ninja', 'Kagerou', 'Oboro', 'Shinkiro', 'Shiranui'],
-    'Doram': ['Invocador (Físico)', 'Invocador (Mágico)', 'Invocador (Suporte)', 'Animista', 'Druida', 'Karno', 'Alitea'],
+    'Doram': ['Invocador (Físico)', 'Invocador (Mágico)', 'Invocador (Suporte)', 'Animista'],
+    'Druidas (ainda não está no LATAM)': ['Druida', 'Karno', 'Alitea'],
 };
 
 const INSTANCIAS = [
