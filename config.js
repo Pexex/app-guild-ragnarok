@@ -7,7 +7,7 @@
 // definido em supabase/schema.sql. NUNCA coloque aqui a chave service_role/secret.
 // =====================================================================
 window.APP_CONFIG = {
-  SUPABASE_URL: 'https://SEU-PROJETO.supabase.co',
-  SUPABASE_ANON_KEY: 'COLE_AQUI_A_ANON_KEY',
+  SUPABASE_URL: 'https://tmenznkkroafgizagsbj.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_JrZcLDcP0qHFZycGhZ7NeQ_uHA2MUUp',
   NOME_GUILD: 'Sem milagre eu não consigo',
 };
